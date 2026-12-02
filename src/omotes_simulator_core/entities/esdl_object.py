@@ -115,15 +115,28 @@ class EsdlObject:
             if asset.get_state() != "ENABLED":
                 continue
             for port in asset.esdl_asset.port:
+                if port.id in port_sides:
+                    continue
                 not_found = True
                 # looping over the connected components to find a producer, consumer or heatpump
                 # or heat transfer asset.
                 asset_to_check = asset
-                port_id_to_check = port.id
+                port_to_check = port
+                ports_passed = [port.id]
                 while not_found:
                     if not asset_to_check.is_pass_through_asset():
-                        port_sides[port.id] = asset_to_check.get_port_side(port_id_to_check)
+                        for port_id in ports_passed:
+                            port_sides[port_id] = asset_to_check.get_port_side(port_to_check.id)
                         break
-                    port_id_to_check = port.connectedTo[0].id
-                    asset_to_check = EsdlAssetObject(port.connectedTo[0].energyasset)
+                    asset_to_check = EsdlAssetObject(port_to_check.connectedTo[0].energyasset)
+                    if asset_to_check.is_pass_through_asset():
+                        for port_asset_to_check in asset_to_check.esdl_asset.port:
+                            if port_asset_to_check.id != port_to_check.connectedTo[0].id:
+                                port_to_check = port_asset_to_check
+                                #ports_passed.append(port_to_check.id)
+                                break
+                    else:
+                        port_to_check = port_to_check.connectedTo[0]
+
+
         return port_sides
