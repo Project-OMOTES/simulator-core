@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 SUPPLY_SIDE = "Supply"
 RETURN_SIDE = "Return"
 
-"""This label are used to identify consumer-like assets, which take in supply water at their 
+"""This label are used to identify consumer-like assets, which take in supply water at their
 in port and deliver return water at their out port."""
 CONSUMER_LIKE_LABELS = (
     OmotesAssetLabels.CONSUMER,
@@ -279,9 +279,7 @@ class EsdlAssetObject:
         is_in_port = isinstance(port, esdl.InPort)
         if esdl_type in CONSUMER_LIKE_LABELS:
             return SUPPLY_SIDE if is_in_port else RETURN_SIDE
-        if esdl_type in PRODUCER_LIKE_LABELS or (self.is_air_to_water_heat_pump()
-
-        ):
+        if esdl_type in PRODUCER_LIKE_LABELS or (self.is_air_to_water_heat_pump()):
             return RETURN_SIDE if is_in_port else SUPPLY_SIDE
         if esdl_type in FOUR_PORT_LIKE_LABELS:
             # Sorted port order: primary in, primary out, secondary in, secondary out.
@@ -293,7 +291,7 @@ class EsdlAssetObject:
         """Check if the asset is an air-to-water heat pump."""
         return (
             self.get_esdl_type() == OmotesAssetLabels.HEAT_PUMP
-            and  self.get_number_of_ports() == 2
+            and self.get_number_of_ports() == 2
         )
 
     def get_port_carrier_temperatures(self, port_id: str) -> tuple[float | None, float | None]:

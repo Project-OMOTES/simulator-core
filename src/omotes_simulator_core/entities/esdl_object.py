@@ -17,7 +17,6 @@
 
 import logging
 
-from esdl import esdl
 from esdl.esdl_handler import EnergySystemHandler
 
 from omotes_simulator_core.adapter.transforms.string_to_esdl import (
@@ -122,10 +121,9 @@ class EsdlObject:
                 asset_to_check = asset
                 port_id_to_check = port.id
                 while not_found:
-                    if not(asset_to_check.is_pass_through_asset()):
+                    if not asset_to_check.is_pass_through_asset():
                         port_sides[port.id] = asset_to_check.get_port_side(port_id_to_check)
                         break
                     port_id_to_check = port.connectedTo[0].id
                     asset_to_check = EsdlAssetObject(port.connectedTo[0].energyasset)
         return port_sides
-
