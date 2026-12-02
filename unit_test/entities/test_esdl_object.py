@@ -576,6 +576,7 @@ class EsdlObjectTest(unittest.TestCase):
         for port in pipe_ret.esdl_asset.port:
             self.assertEqual(port_sides[port.id], RETURN_SIDE)
 
+
 class StringEsdlAssetMapperTest(unittest.TestCase):
     """Class to test conversion from esdl asset to string and back."""
 
