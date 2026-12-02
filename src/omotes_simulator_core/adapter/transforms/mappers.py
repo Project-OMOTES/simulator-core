@@ -195,40 +195,53 @@ class EsdlEnergySystemMapper(EsdlMapperAbstract):
         When only a supply or only a return temperature is available that one is used. When both
         are available the side of the node (supply or return) determines which one is used. When
         the side can not be determined the supply temperature is used and a warning is logged.
+        When different supply (or return) temperatures are found among the ports a warning is
+        logged and the maximum temperature is used.
 
         :param ports: list of (asset id, port id) tuples of the ports connected to the node.
         :param port_sides: dictionary with the side of each port, see EsdlObject.get_port_sides.
         :return: Initial temperature of the node [K].
         """
-        supply_temperatures: list[float] = []
-        return_temperatures: list[float] = []
+        supply_temperatures: set[float] = set()
+        return_temperatures: set[float] = set()
         sides: set[str] = set()
         for asset_id, port_id in ports:
             supply, return_ = self.esdl_object.get_asset_by_id(
                 asset_id
             ).get_port_carrier_temperatures(port_id)
             if supply is not None:
-                supply_temperatures.append(supply)
+                supply_temperatures.add(supply)
             if return_ is not None:
-                return_temperatures.append(return_)
+                return_temperatures.add(return_)
             side = port_sides.get(port_id)
             if side is not None:
                 sides.add(side)
+        port_ids = [port_id for _, port_id in ports]
+        for name, temperatures in (
+            ("supply", supply_temperatures),
+            ("return", return_temperatures),
+        ):
+            if len(temperatures) > 1:
+                logger.warning(
+                    f"Different {name} temperatures {sorted(temperatures)} found for the "
+                    f"junction connecting ports {port_ids}. Using the maximum "
+                    f"{name} temperature {max(temperatures)}."
+                )
         if not supply_temperatures and not return_temperatures:
             return DEFAULT_TEMPERATURE
         if not return_temperatures:
-            return supply_temperatures[0]
+            return max(supply_temperatures)
         if not supply_temperatures:
-            return return_temperatures[0]
+            return max(return_temperatures)
         if sides == {RETURN_SIDE}:
-            return return_temperatures[0]
+            return max(return_temperatures)
         if sides != {SUPPLY_SIDE}:
             logger.warning(
                 "Could not determine if the junction connecting ports "
-                f"{[port_id for _, port_id in ports]} is on the supply or return side. "
+                f"{port_ids} is on the supply or return side. "
                 "Using the supply temperature as initial temperature."
             )
-        return supply_temperatures[0]
+        return max(supply_temperatures)
 
     def _convert_assets(self, network: Network) -> list[AssetAbstract]:
         """Method to convert all assets from the esdl to a list of pyassets.

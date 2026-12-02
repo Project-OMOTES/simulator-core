@@ -42,11 +42,15 @@ logger = logging.getLogger(__name__)
 SUPPLY_SIDE = "Supply"
 RETURN_SIDE = "Return"
 
+"""This label are used to identify consumer-like assets, which take in supply water at their 
+in port and deliver return water at their out port."""
 CONSUMER_LIKE_LABELS = (
     OmotesAssetLabels.CONSUMER,
     OmotesAssetLabels.ATES,
     OmotesAssetLabels.STORAGE,
 )
+"""This label are used to identify producer-like assets, which take in return water at their
+in port and deliver supply water at their out port."""
 PRODUCER_LIKE_LABELS = (
     OmotesAssetLabels.PRODUCER,
     OmotesAssetLabels.GEOTHERMAL,
