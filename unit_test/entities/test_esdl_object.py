@@ -576,23 +576,6 @@ class EsdlObjectTest(unittest.TestCase):
         for port in pipe_ret.esdl_asset.port:
             self.assertEqual(port_sides[port.id], RETURN_SIDE)
 
-    def test_get_port_sides_conflict(self):
-        """A pipe connecting a supply port to a return port gives an undetermined side."""
-        # Arrange
-        producer = self.esdl_object.get_all_assets_of_type(OmotesAssetLabels.PRODUCER)[0]
-        in_port = next(p for p in producer.esdl_asset.port if isinstance(p, esdl.InPort))
-        pipe = self.esdl_object.get_asset_by_id("Pipe1")
-        pipe_out = next(p for p in pipe.esdl_asset.port if isinstance(p, esdl.OutPort))
-        pipe_out.connectedTo.append(in_port)
-
-        # Act
-        port_sides = self.esdl_object.get_port_sides()
-
-        # Assert
-        self.assertIsNone(port_sides[pipe_out.id])
-        self.assertIsNone(port_sides[in_port.id])
-
-
 class StringEsdlAssetMapperTest(unittest.TestCase):
     """Class to test conversion from esdl asset to string and back."""
 

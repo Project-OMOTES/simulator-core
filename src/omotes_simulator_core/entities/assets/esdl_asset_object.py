@@ -58,6 +58,9 @@ PRODUCER_LIKE_LABELS = (
     OmotesAssetLabels.ELECTRIC_BOILER,
     OmotesAssetLabels.RESIDUAL_HEAT,
 )
+"""This label are used to identify heat transfer assets, which have four ports and two sides. The
+primary side is consumer-like and the secondary side is producer-like.
+The air to water heat pump is modelled as producer, it is separated based on the number of ports."""
 FOUR_PORT_LIKE_LABELS = (
     OmotesAssetLabels.HEAT_EXCHANGER,
     OmotesAssetLabels.HEAT_PUMP,

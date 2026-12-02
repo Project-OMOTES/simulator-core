@@ -212,3 +212,77 @@ class JunctionTemperatureTest(unittest.TestCase):
 
         # assert
         self.assertAlmostEqual(temperature, 70.0 + 273.15)
+
+    def _set_port_carrier(self, asset_id: str, port_id: str, carrier: esdl.HeatCommodity) -> None:
+        """Assign the given carrier to a single port of an asset."""
+        carriers = self.esdl_object.energy_system_handler.energy_system.energySystemInformation
+        if carrier not in carriers.carriers.carrier:
+            carriers.carriers.carrier.append(carrier)
+        esdl_asset = self.esdl_object.get_asset_by_id(asset_id).esdl_asset
+        for port in esdl_asset.port:
+            if port.id == port_id:
+                port.carrier = carrier
+
+    def test_different_supply_temperatures_uses_maximum(self):
+        """Different supply temperatures at a node log a warning and use the maximum."""
+        # arrange
+        self._set_port_carrier(
+            self.producer_id,
+            self.producer_out,
+            esdl.HeatCommodity(id="supply_high", supplyTemperature=90.0),
+        )
+        self._set_port_carrier(
+            self.consumer_id,
+            self.consumer_in,
+            esdl.HeatCommodity(id="supply_low", supplyTemperature=70.0),
+        )
+        mapper = EsdlEnergySystemMapper(self.esdl_object)
+        ports = [(self.producer_id, self.producer_out), (self.consumer_id, self.consumer_in)]
+
+        # act
+        with self.assertLogs(level="WARNING") as logs:
+            temperature = mapper._determine_node_temperature(ports, {})
+
+        # assert
+        self.assertAlmostEqual(temperature, 90.0 + 273.15)
+        self.assertTrue(any("Different supply temperatures" in msg for msg in logs.output))
+
+    def test_different_return_temperatures_uses_maximum(self):
+        """Different return temperatures at a node log a warning and use the maximum."""
+        # arrange
+        self._set_port_carrier(
+            self.producer_id,
+            self.producer_in,
+            esdl.HeatCommodity(id="return_low", returnTemperature=30.0),
+        )
+        self._set_port_carrier(
+            self.consumer_id,
+            self.consumer_out,
+            esdl.HeatCommodity(id="return_high", returnTemperature=45.0),
+        )
+        mapper = EsdlEnergySystemMapper(self.esdl_object)
+        ports = [(self.producer_id, self.producer_in), (self.consumer_id, self.consumer_out)]
+
+        # act
+        with self.assertLogs(level="WARNING") as logs:
+            temperature = mapper._determine_node_temperature(ports, {})
+
+        # assert
+        self.assertAlmostEqual(temperature, 45.0 + 273.15)
+        self.assertTrue(any("Different return temperatures" in msg for msg in logs.output))
+
+    def test_equal_temperatures_do_not_warn(self):
+        """Identical temperatures at a node do not log a warning."""
+        # arrange
+        carrier = esdl.HeatCommodity(id="supply", supplyTemperature=80.0)
+        self._set_port_carrier(self.producer_id, self.producer_out, carrier)
+        self._set_port_carrier(self.consumer_id, self.consumer_in, carrier)
+        mapper = EsdlEnergySystemMapper(self.esdl_object)
+        ports = [(self.producer_id, self.producer_out), (self.consumer_id, self.consumer_in)]
+
+        # act
+        with self.assertNoLogs(level="WARNING"):
+            temperature = mapper._determine_node_temperature(ports, {})
+
+        # assert
+        self.assertAlmostEqual(temperature, 80.0 + 273.15)
