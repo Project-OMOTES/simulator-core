@@ -58,6 +58,10 @@ PRODUCER_LIKE_LABELS = (
     OmotesAssetLabels.ELECTRIC_BOILER,
     OmotesAssetLabels.RESIDUAL_HEAT,
 )
+FOUR_PORT_LIKE_LABELS = (
+    OmotesAssetLabels.HEAT_EXCHANGER,
+    OmotesAssetLabels.HEAT_PUMP,
+)
 
 
 class EsdlAssetObject:
@@ -272,15 +276,22 @@ class EsdlAssetObject:
         is_in_port = isinstance(port, esdl.InPort)
         if esdl_type in CONSUMER_LIKE_LABELS:
             return SUPPLY_SIDE if is_in_port else RETURN_SIDE
-        if esdl_type in PRODUCER_LIKE_LABELS or (
-            esdl_type == OmotesAssetLabels.HEAT_PUMP and self.get_number_of_ports() == 2
+        if esdl_type in PRODUCER_LIKE_LABELS or (self.is_air_to_water_heat_pump()
+
         ):
             return RETURN_SIDE if is_in_port else SUPPLY_SIDE
-        if esdl_type in (OmotesAssetLabels.HEAT_EXCHANGER, OmotesAssetLabels.HEAT_PUMP):
+        if esdl_type in FOUR_PORT_LIKE_LABELS:
             # Sorted port order: primary in, primary out, secondary in, secondary out.
             port_index = self.get_port_ids().index(port_id)
             return SUPPLY_SIDE if port_index in (0, 3) else RETURN_SIDE
         return None
+
+    def is_air_to_water_heat_pump(self) -> bool:
+        """Check if the asset is an air-to-water heat pump."""
+        return (
+            self.get_esdl_type() == OmotesAssetLabels.HEAT_PUMP
+            and  self.get_number_of_ports() == 2
+        )
 
     def get_port_carrier_temperatures(self, port_id: str) -> tuple[float | None, float | None]:
         """Return the supply and return temperature [K] of the carrier of the given port.
