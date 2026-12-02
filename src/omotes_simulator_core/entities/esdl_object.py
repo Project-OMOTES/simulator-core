@@ -133,10 +133,8 @@ class EsdlObject:
                         for port_asset_to_check in asset_to_check.esdl_asset.port:
                             if port_asset_to_check.id != port_to_check.connectedTo[0].id:
                                 port_to_check = port_asset_to_check
-                                #ports_passed.append(port_to_check.id)
+                                ports_passed.append(port_to_check.id)
                                 break
                     else:
                         port_to_check = port_to_check.connectedTo[0]
-
-
         return port_sides
