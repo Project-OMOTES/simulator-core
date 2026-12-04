@@ -12,4 +12,4 @@ Submodules
 .. toctree::
    :maxdepth: 4
 
-   omotes_simulator_core.entities.utility.influxdb_reader
+   omotes_simulator_core.entities.utility.database_reader

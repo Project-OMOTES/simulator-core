@@ -1,0 +1,7 @@
+entities.utility.database_reader
+================================
+
+.. automodule:: omotes_simulator_core.entities.utility.database_reader
+   :members:
+   :show-inheritance:
+   :undoc-members:
