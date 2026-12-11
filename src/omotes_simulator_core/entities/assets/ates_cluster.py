@@ -266,6 +266,9 @@ class AtesCluster(AssetAbstract):
         :return: Maximum volume flow rate for the requested mode [m3/h].
         """
         average_temperature = (self.temperature_connection_0 + self.temperature_connection_1) / 2
+        # downhole pressure is the pressure at the well screen, which is the hydrostatic pressure of the aquifer at
+        # the depth of the well screen. The hydrostatic pressure is calculated using the saline density at the average
+        # temperature of the aquifer and the aquifer depth. pressure at the well screen is assume 1 bara.
         downhole_pressure = (
             self._get_saline_density(DEFAULT_ATMOSPHERIC_PRESSURE, average_temperature)
             * g
