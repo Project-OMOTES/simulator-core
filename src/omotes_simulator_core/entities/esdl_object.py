@@ -98,3 +98,43 @@ class EsdlObject:
         :return: EsdlAssetObject with the asset.
         """
         return EsdlAssetObject(self.energy_system_handler.get_by_id(asset_id))
+
+    def get_port_sides(self) -> dict[str, str | None]:
+        """Determine for every port of an enabled asset whether it is on the supply or return side.
+
+        Ports are grouped into connected components through port connections and through
+        pass-through assets (pipes, joints and other transport assets), which keep the side the
+        same. A component gets the side of the side-defining ports it contains
+        (see EsdlAssetObject.get_port_side). When no or conflicting sides are found the side of
+        the component is None.
+
+        :return: Dictionary with port id as key and SUPPLY_SIDE, RETURN_SIDE or None as value.
+        """
+        port_sides: dict[str, str | None] = {}
+        for asset in self.get_all_assets_of_type(OmotesAssetLabels.ASSET):
+            if asset.get_state() != "ENABLED":
+                continue
+            for port in asset.esdl_asset.port:
+                if port.id in port_sides:
+                    continue
+                not_found = True
+                # looping over the connected components to find a producer, consumer or heatpump
+                # or heat transfer asset.
+                asset_to_check = asset
+                port_to_check = port
+                ports_passed = [port.id]
+                while not_found:
+                    if not asset_to_check.is_pass_through_asset():
+                        for port_id in ports_passed:
+                            port_sides[port_id] = asset_to_check.get_port_side(port_to_check.id)
+                        break
+                    asset_to_check = EsdlAssetObject(port_to_check.connectedTo[0].energyasset)
+                    if asset_to_check.is_pass_through_asset():
+                        for port_asset_to_check in asset_to_check.esdl_asset.port:
+                            if port_asset_to_check.id != port_to_check.connectedTo[0].id:
+                                port_to_check = port_asset_to_check
+                                ports_passed.append(port_to_check.id)
+                                break
+                    else:
+                        port_to_check = port_to_check.connectedTo[0]
+        return port_sides
