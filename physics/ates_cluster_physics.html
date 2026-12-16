@@ -664,6 +664,47 @@ timesteps.</p>
 <p>where <span class="math notranslate nohighlight">\(c_p\)</span> is fluid specific heat capacity and <span class="math notranslate nohighlight">\(T_{in}, T_{out}\)</span> are the active ATES
 boundary temperatures for the current mode.</p>
 </section>
+<section id="nvoe-flow-limits">
+<h3>NVOE flow limits<a class="headerlink" href="#nvoe-flow-limits" title="Link to this heading">¶</a></h3>
+<p>The requested mass flow is capped by the lowest of the existing charge/discharge well
+capacity, the NVOE extraction limit of the producing well, and the NVOE injection limit
+of the injecting well. Charging produces from the cold well and injects into the hot
+well; discharging produces from the hot well and injects into the cold well. If a limit
+is reached, the thermal allocation is reduced to the power that the capped flow can
+exchange with the network.</p>
+<p>The configured charge and discharge volume-flow capacities are derived separately from
+<code class="docutils literal notranslate"><span class="pre">maxChargeRate</span></code> and <code class="docutils literal notranslate"><span class="pre">maxDischargeRate</span></code> and the initial well temperatures, rather than
+a fixed 200 m3/h default. Each mode retains its own configured capacity. NVOE restrictions
+are recalculated from current well conditions without permanently reducing these
+capacities, and both current mode limits are reported to the controller.</p>
+<p>The extraction limit is:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\dot{V}_{max} = 2 \pi r H \frac{2 (3600) k \rho_s g}{\mu_s} f_d\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(\dot{V}_{max}\)</span> is in m3/h, <span class="math notranslate nohighlight">\(r\)</span> is the casing radius in metres,
+<span class="math notranslate nohighlight">\(H\)</span> is aquifer thickness, <span class="math notranslate nohighlight">\(k\)</span> is permeability in m2, and <span class="math notranslate nohighlight">\(\rho_s\)</span>
+and <span class="math notranslate nohighlight">\(\mu_s\)</span> are saline density and viscosity at the producing-well temperature.
+Pressure is estimated from the hydrostatic head; saline properties use the Batzle-Wang
+correlations. The casing diameter is converted from inches before calculating the radius.
+Network fluid density at the mean connection temperature converts this volumetric limit
+to a network-side mass-flow limit.</p>
+<p>The legacy depth factor <span class="math notranslate nohighlight">\(f_d = 0.01 d\)</span>, with depth <span class="math notranslate nohighlight">\(d\)</span> in metres, is retained.
+It is an expert-judgment correction for deeper ATES wells, not part of the NVOE guideline.</p>
+<p>The injection limit addresses clogging:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\dot{V}_{inj,max} =
+2 \pi r H (1000)
+\left(\frac{576 k \rho_s g}{\mu_s}\right)^{0.6}
+\sqrt{\frac{v_c}{2 M t_{eq}}}\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(\dot{V}_{inj,max}\)</span> is in m3/h, and saline properties are evaluated at the
+injecting-well temperature and the same estimated downhole pressure. The retained legacy
+assumptions are clogging velocity <span class="math notranslate nohighlight">\(v_c = 0.3\)</span> m/year, membrane filter index
+<span class="math notranslate nohighlight">\(M = 0.1\)</span> s/l2, and equivalent annual load hours <span class="math notranslate nohighlight">\(t_{eq} = 3500\)</span> hours/year.
+No depth correction is applied to the injection limit.</p>
+</section>
 <section id="temperature-coupling-with-wells">
 <h3>Temperature coupling with wells<a class="headerlink" href="#temperature-coupling-with-wells" title="Link to this heading">¶</a></h3>
 <p>The ATES boundary supply temperature depends on flow direction:</p>
@@ -722,6 +763,7 @@ density:</p>
 <ul class="simple">
 <li><p>TNO and Geological Survey of the Netherlands (NLOG), tools overview including ROSIM:
 <a class="reference external" href="https://www.nlog.nl/en/tools">https://www.nlog.nl/en/tools</a></p></li>
+<li><p>NVOE, Richtlijnen Ondergrondse Energieopslag, November 2006.</p></li>
 </ul>
 </section>
 </section>
@@ -801,6 +843,7 @@ density:</p>
 <li><a class="reference internal" href="#physics-and-assumptions">Physics and Assumptions</a><ul>
 <li><a class="reference internal" href="#operating-mode-and-sign-convention">Operating mode and sign convention</a></li>
 <li><a class="reference internal" href="#mass-flow">Mass flow</a></li>
+<li><a class="reference internal" href="#nvoe-flow-limits">NVOE flow limits</a></li>
 <li><a class="reference internal" href="#temperature-coupling-with-wells">Temperature coupling with wells</a></li>
 <li><a class="reference internal" href="#aquifer-flow-conversion">Aquifer flow conversion</a></li>
 </ul>
