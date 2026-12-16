@@ -42,14 +42,14 @@ logger = logging.getLogger(__name__)
 SUPPLY_SIDE = "Supply"
 RETURN_SIDE = "Return"
 
-"""This label are used to identify consumer-like assets, which take in supply water at their
+"""These labels are used to identify consumer-like assets, which take in supply water at their
 in port and deliver return water at their out port."""
 CONSUMER_LIKE_LABELS = (
     OmotesAssetLabels.CONSUMER,
     OmotesAssetLabels.ATES,
     OmotesAssetLabels.STORAGE,
 )
-"""This label are used to identify producer-like assets, which take in return water at their
+"""These labels are used to identify producer-like assets, which take in return water at their
 in port and deliver supply water at their out port."""
 PRODUCER_LIKE_LABELS = (
     OmotesAssetLabels.PRODUCER,
@@ -58,7 +58,7 @@ PRODUCER_LIKE_LABELS = (
     OmotesAssetLabels.ELECTRIC_BOILER,
     OmotesAssetLabels.RESIDUAL_HEAT,
 )
-"""This label are used to identify heat transfer assets, which have four ports and two sides. The
+"""These labels are used to identify heat transfer assets, which have four ports and two sides. The
 primary side is consumer-like and the secondary side is producer-like.
 The air to water heat pump is modelled as producer, it is separated based on the number of ports."""
 FOUR_PORT_LIKE_LABELS = (
